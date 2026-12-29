@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share a problem · Engineering Mechanics Lab.</title>
+<link rel="stylesheet" href="theme.css">
+
+</head>
+<body class="home contact" id="top">
+<div class="mast"><div class="width">
+<a class="lab" href="index.html">Engineering Mechanics Lab.</a>
+<a href="index.html#topics">Topics</a><a class="pill" href="compression.html">Tour 01 ↗</a>
+</div></div>
+<main class="width"><small>Engineering Mechanics Lab.</small><h1>Share a problem</h1>
+<p>What are you trying to solve? Send us a mechanics question or suggest a future numerical tour.</p>
+<form action="https://formsubmit.co/d338e16e1e83a26c47190e923e2b75df" method="post">
+<input type="hidden" name="_subject" value="Engineering Mechanics Lab · New question">
+<input type="hidden" name="_next" value="https://engmechlab.github.io/thanks.html">
+<input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+<label>Your name <span>(optional)</span><input name="name" autocomplete="name" maxlength="100"></label>
+<label>Email for replies<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+<label>Your question or idea<textarea name="message" required rows="7" maxlength="5000" placeholder="Describe the problem, what you’ve tried and where you got stuck."></textarea></label>
+<p>FormSubmit forwards your message to the lab by email. Please leave out confidential project details.</p>
+<button class="pill solid" type="submit">Send message &nbsp; →</button>
+</form>
+<script>
+const message = document.querySelector('textarea')
+message.addEventListener('input', () => message.setCustomValidity(message.value.trim() ? '' : 'Please enter your question or idea.'))
+</script>
+</main>
+<footer class="width">Engineering Mechanics Lab. &nbsp; / &nbsp; Numerical Tours<a href="#top">Back to top ↑</a></footer>
+</body></html>
