@@ -40,7 +40,7 @@
       s.getBoundingClientRect().top <= limit ? i : current, 0))
   }
 
-  // Preserve native scrolling in Chromium. Match its timing in Safari/WebKit.
+  // Preserve native scrolling in Chromium. Limit peak speed on long WebKit scrolls.
   const webkit = /AppleWebKit/.test(navigator.userAgent) &&
     !/(Chrome|Chromium|Edg)\//.test(navigator.userAgent)
   if (webkit) {
@@ -53,16 +53,17 @@
       track()
     }
 
-    // Solve the time coordinate of cubic-bezier(.42,0,0,1).
-    function ease(time) {
-      let lo = 0, hi = 1
-      for (let i = 0; i < 14; i++) {
-        const u = (lo + hi) / 2
-        if (1.26*u*(1-u)**2 + u**3 < time) lo = u
-        else hi = u
-      }
-      const u = (lo + hi) / 2
-      return u*u*(3 - 2*u)
+    // Integrate smooth acceleration and braking around a steady cruise.
+    // Longer trips spend more time cruising to limit pixels per frame.
+    function ease(t, distance) {
+      const long = Math.min(1, distance / 8000)
+      const accel = .28 - .10 * long
+      const brake = .50 - .20 * long
+      const speed = 1 / (1 - (accel + brake) / 2)
+      const ramp = u => u*u*u*(1 - u/2)
+      if (t < accel) return speed * accel * ramp(t / accel)
+      if (t > 1 - brake) return 1 - speed * brake * ramp((1 - t) / brake)
+      return speed * (t - accel / 2)
     }
 
     document.addEventListener('click', event => {
@@ -79,13 +80,17 @@
         document.documentElement.scrollHeight - innerHeight,
         start + target.getBoundingClientRect().top - offset()))
       const delta = end - start
-      const duration = Math.min(1500, 16.67 * Math.sqrt(Math.abs(delta)))
+      const distance = Math.abs(delta)
+      const duration = Math.min(1500, 16.67 * Math.sqrt(distance))
       if (nav) highlight(Math.max(0, sections.indexOf(target)))
-      const begin = performance.now()
+      let elapsed = 0
+      let previous = null
       function step(now) {
-        const elapsed = Math.max(0, now - begin)
+        // A late frame should not cause a large catch-up jump.
+        elapsed += previous === null ? 0 : Math.min(35, now - previous)
+        previous = now
         if (elapsed < duration && !reduced.matches) {
-          window.scrollTo(0, start + delta * ease(elapsed / duration))
+          window.scrollTo(0, start + delta * ease(elapsed / duration, distance))
           frame = requestAnimationFrame(step)
           return
         }
