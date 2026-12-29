@@ -45,9 +45,6 @@ a.pill{padding:9px 12px}
 @media print{.mast{display:none}}
 :root{--bar:72px;--offset:calc(var(--bar) + 1px)}
 html{scroll-padding-top:var(--offset)}
-@media(prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
-}
 .mast{position:sticky;top:0;z-index:20;background:#fffffff5;backdrop-filter:blur(12px)}
 .mast .width{height:var(--bar)}
 .mast .lab{font-size:19px}
@@ -89,3 +86,20 @@ nav{top:calc(var(--bar) + 1px);max-height:calc(100dvh - var(--bar) - 2px)}
 .contact form p{font-size:14px}
 .contact button{border:0;background:var(--wine);color:white;border-radius:30px;font:600 15px var(--type);padding:14px 24px;cursor:pointer}
 .contact button:hover{background:#62122f}
+
+html{scroll-behavior:auto}
+nav .brand{letter-spacing:-.025em;color:var(--wine)}
+@media(max-width:900px){
+ nav{overflow:visible;align-items:center}
+ nav .brand{flex:none;padding:7px 10px 7px 0;border-right:1px solid var(--line)}
+ .chapters{display:flex;position:relative;overflow-x:auto;scrollbar-width:none;gap:4px;min-width:0}
+ .chapters a{flex:none}
+ nav a.active{border-radius:8px}
+}
+@media(max-width:360px){
+ nav .brand{white-space:normal;max-width:100px;line-height:1.15;padding-block:0}
+}
+:where(body,section,div)[tabindex="-1"]:focus{outline:none}
+@media(max-width:900px){
+ .chapters{mask-image:linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 6px),transparent)}
+}
