@@ -3,24 +3,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Share a problem · Engineering Mechanics Lab.</title>
-<link rel="stylesheet" href="theme.css?v=6">
-<script defer src="navigation.js?v=8"></script>
+<link rel="stylesheet" href="theme.css?v=7">
+
 
 </head>
 <body class="home contact" id="top">
 <div class="mast"><div class="width">
 <a class="lab" href="index.html">Engineering Mechanics Lab.</a>
-<a href="index.html#topics">Topics</a><a class="pill" href="compression.html">Tour 01 ↗</a>
+<a href="index.html#topics">Topics</a><a class="pill" href="compression.html">Compression tour</a>
 </div></div>
-<main class="width"><small>Engineering Mechanics Lab.</small><h1>Share a problem</h1>
-<p>What are you trying to solve? Send us a mechanics question or suggest a future numerical tour.</p>
+<main class="width"><h1>Share a problem</h1>
+<p>Ask a mechanics question or suggest a tour.</p>
 <form action="https://script.google.com/macros/s/AKfycbykT9LnbdBEElRNRPw2IG0d2OarsMU6KgwLE_cHJzpIZ3lPqhB9Ysq2YtjuU5-D5aTB/exec" method="post">
 <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
 <label>Your name <span>(optional)</span><input name="name" autocomplete="name" maxlength="100"></label>
-<label>Email for replies<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
-<label>Your question or idea<textarea name="message" required rows="7" maxlength="5000" placeholder="Describe the problem, what you’ve tried and where you got stuck."></textarea></label>
-<p>Your message goes directly to the lab by email. Please leave out confidential project details.</p>
-<button class="pill solid" type="submit">Send message &nbsp; →</button>
+<label>Email for replies<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+<label>Your question or idea<textarea name="message" required rows="5" aria-describedby="privacy" maxlength="5000" placeholder="Describe the problem, what you’ve tried and where you got stuck."></textarea></label>
+<p id="privacy">Leave out confidential project details.</p>
+<button class="pill solid" type="submit">Send message</button>
 <p role="status" aria-live="polite"></p>
 </form>
 <script>
@@ -29,11 +29,18 @@ message.addEventListener('input', () => message.setCustomValidity(message.value.
 const form = document.querySelector('form')
 const submitButton = form.querySelector('button')
 const feedback = form.querySelector('[role="status"]')
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    submitButton.disabled = false
+    feedback.textContent = ''
+  }
+})
 form.addEventListener('submit', async event => {
   event.preventDefault()
   if (submitButton.disabled) return
   submitButton.disabled = true
   feedback.textContent = 'Sending your message…'
+  let sent = false
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 30000)
   try {
@@ -48,22 +55,23 @@ form.addEventListener('submit', async event => {
     if (status === 'sent') {
       form.reset()
       location.assign('thanks.html')
+      sent = true
       return
     }
     const notices = {
-      invalid: 'Please check your email address and message.',
+      invalid: 'Check your email address and message.',
       limited: 'The sending limit has been reached. Please wait at least a minute before trying again. If the problem persists, try tomorrow.',
-      busy: 'The form is busy. Please try again in a few moments.'
+      busy: 'The form is busy. Try again in a moment.'
     }
     feedback.textContent = notices[status] || 'We could not confirm delivery. Please try again later.'
   } catch {
     feedback.textContent = 'We could not confirm delivery. Your message is still here. Please wait before trying again.'
   } finally {
     clearTimeout(timer)
-    submitButton.disabled = false
+    submitButton.disabled = sent
   }
 })
 </script>
 </main>
-<footer class="width">Engineering Mechanics Lab. &nbsp; / &nbsp; Numerical Tours<a href="#top">Back to top ↑</a></footer>
+<footer class="width">Engineering Mechanics Lab.<a href="#top">Back to top ↑</a></footer>
 </body></html>
