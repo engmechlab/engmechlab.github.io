@@ -5,6 +5,9 @@
   --gap:24px;--space:16px
 }
 html{scroll-padding-top:var(--offset)}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
 body{margin:0;font-family:var(--type);color:var(--ink);background:white}
 .width{width:min(89%,1160px);margin:auto}
 body h1,body h2,.home h3{font-family:var(--type);font-weight:700;letter-spacing:-.035em}
